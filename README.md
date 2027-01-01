@@ -88,7 +88,9 @@ https://raw.githubusercontent.com/jmaddington/tailscale-ips/main/tailscale.regio
 
 ## How It Works
 
-A [GitHub Action](.github/workflows/update-tailscale-ips.yml) runs once a day (12:00 UTC):
+A [GitHub Action](.github/workflows/update-tailscale-ips.yml) runs once a day. It is
+scheduled for 12:00 UTC, but GitHub often starts it hours late and occasionally
+skips a day:
 
 1. Fetches the DERP map JSON from `https://controlplane.tailscale.com/derpmap/default`
 2. Parses all regions and extracts IPv4/IPv6 addresses from each node
@@ -129,4 +131,4 @@ top of the keepalive commit -- it will be replaced.
 
 Tailscale uses DERP (Designated Encrypted Relay for Packets) servers as fallback relays when direct peer-to-peer connections can't be established. They are not used for normal traffic when a direct WireGuard connection succeeds, but firewalls need to allow access to them for Tailscale to function when NAT traversal fails.
 
-See the [Tailscale documentation on DERP](https://tailscale.com/kb/1232/derp-servers) for more details.
+See the [Tailscale documentation on DERP](https://tailscale.com/docs/reference/derp-servers) for more details.
