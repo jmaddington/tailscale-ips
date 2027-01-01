@@ -63,6 +63,11 @@ jobs:
                       all_ipv6.append(ipv6)
                       regions[rid]["ipv6"].append(ipv6)
 
+          # An empty but valid map would otherwise publish blank lists, which
+          # wipes the allowlist of every firewall that pulls them.
+          if not all_ipv4 or not all_ipv6:
+              raise SystemExit("DERP map has no IPv4 or no IPv6 addresses, keeping the current lists")
+
           # --- All IPs (IPv4 + IPv6) ---
           all_ips = sorted(all_ipv4) + sorted(all_ipv6)
           with open("tailscale.all.txt", "w") as f:
