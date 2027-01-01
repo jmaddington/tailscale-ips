@@ -93,6 +93,29 @@ jobs:
                   f.write(header)
                   f.write("\n".join(ips) + "\n")
 
+          # --- Regions table in the README ---
+          # AIDEV-NOTE: uses the same names and slugify() as the files above, so
+          # the table can't list a file this run didn't write.
+          rows = ["| ID | Code | Name | File by Name |", "|----|------|------|--------------|"]
+          for rid, r in sorted(regions.items()):
+              rows.append(f"| {rid} | {r['code']} | {r['name']} | `tailscale.region.{slugify(r['name'])}.txt` |")
+          table = "\n".join(rows)
+
+          with open("README.md", encoding="utf-8") as f:
+              readme = f.read()
+          readme, found = re.subn(
+              r"(<!-- regions:start[^\n]*-->\n).*?(\n<!-- regions:end -->)",
+              lambda m: m[1] + table + m[2],
+              readme,
+              flags=re.S,
+          )
+          if found:
+              with open("README.md", "w", encoding="utf-8") as f:
+                  f.write(readme)
+          else:
+              # Warn rather than fail: lost markers must not block IP updates.
+              print("::warning file=README.md::No regions:start/end markers, table not updated")
+
           PYEOF
 
           rm -f derpmap.json
