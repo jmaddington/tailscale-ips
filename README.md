@@ -6,6 +6,8 @@ Useful for firewall allowlists (pfSense, OPNsense, etc.) where you need to permi
 
 This is not an official Tailscale project. It is a community resource.
 
+**Last checked:** 2026-12-31 (UTC)
+
 ## Quick Links
 
 | List | Raw URL |
@@ -90,7 +92,11 @@ A [GitHub Action](.github/workflows/update-tailscale-ips.yml) runs once a day (1
 1. Fetches the DERP map JSON from `https://controlplane.tailscale.com/derpmap/default`
 2. Parses all regions and extracts IPv4/IPv6 addresses from each node
 3. Writes the IP lists to files (one IP per line, sorted)
-4. Commits and pushes the updated lists **only if the IPs changed**
+4. Updates the **Last checked** date at the top of this README
+5. Commits and pushes the result
+
+The date moves every day the check succeeds, whether or not the IPs changed. If
+the DERP map can't be fetched or parsed, the run stops and the date stays put.
 
 When the IPs *did* change, the commit message is: `Tailscale IPs as of YYYY-MM-DD`
 
@@ -102,12 +108,13 @@ commits do. Since the DERP IPs often go weeks or months without changing, the
 workflow keeps itself alive with a "keepalive" commit on the days nothing
 changed:
 
-- The keepalive is a single empty commit at the tip of `main`, with the message
+- The keepalive is a single commit at the tip of `main` that only updates the
+  **Last checked** date, with the message
   `YYYY-MM-DD - keep github workflow alive`.
 - To avoid piling up one of these per quiet day, the workflow **rewrites the
   existing keepalive commit in place** (`git commit --amend --allow-empty`) and
-  **force-pushes** it, rather than adding a new one. So `main` carries at most
-  one keepalive commit at any time.
+  **force-pushes** it, rather than adding a new one. So a quiet stretch adds
+  one keepalive commit, no matter how long it lasts.
 
 **If you clone or track this repo:** `main`'s history is periodically rewritten
 by these force-pushes, so a plain `git pull` may complain about diverged

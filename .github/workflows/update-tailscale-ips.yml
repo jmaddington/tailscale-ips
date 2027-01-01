@@ -105,14 +105,26 @@ jobs:
           git add -A
           DATE=$(date -u +%Y-%m-%d)
 
-          if ! git diff --cached --quiet; then
+          IPS_CHANGED=false
+          git diff --cached --quiet || IPS_CHANGED=true
+
+          # AIDEV-NOTE: stamp only after IPS_CHANGED is set; the date changes
+          # daily, so stamping first would make every day look like an IP change.
+          perl -pi -e "s/^\*\*Last checked:\*\* .*/**Last checked:** ${DATE} (UTC)/" README.md
+          # Warn rather than fail: a lost README line must not block IP updates.
+          grep -qF "**Last checked:** ${DATE} (UTC)" README.md \
+            || echo "::warning file=README.md::No 'Last checked' line to update"
+          git add README.md
+
+          if [ "$IPS_CHANGED" = true ]; then
             # DERP IPs changed -- record a real commit and push normally.
             git commit -m "Tailscale IPs as of ${DATE}"
             git push
             exit 0
           fi
 
-          # No DERP changes. Keep the repo active WITHOUT growing history:
+          # No DERP changes, only the README date. Publish it and keep the
+          # repo active WITHOUT growing history:
           # GitHub disables scheduled workflows after 60 days of repo
           # inactivity, and scheduled runs alone do NOT count as activity.
           # If the tip is already a keepalive commit, rewrite it in place
@@ -121,8 +133,8 @@ jobs:
           MSG="${DATE} - keep github workflow alive"
           case "$(git log -1 --pretty=%s)" in
             *"keep github workflow alive")
-              # --allow-empty: the keepalive commit has no file changes, and
-              # amend otherwise refuses to produce an empty commit.
+              # --allow-empty: a second run on the same day can leave the
+              # README date, and so the whole commit, identical to its parent.
               git commit --amend --allow-empty --date=now -m "$MSG"
               git push --force-with-lease
               ;;
