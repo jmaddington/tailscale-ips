@@ -6,7 +6,7 @@ Useful for firewall allowlists (pfSense, OPNsense, etc.) where you need to permi
 
 This is not an official Tailscale project. It is a community resource.
 
-**Last checked:** 2027-01-01 (UTC)
+**Last checked:** 2027-01-02 (UTC)
 
 ## Quick Links
 
